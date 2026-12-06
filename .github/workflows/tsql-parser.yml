@@ -1,0 +1,33 @@
+name: T-SQL parser
+
+on:
+  pull_request:
+    paths:
+      - "tsql-parser/**"
+      - ".github/workflows/tsql-parser.yml"
+  push:
+    branches: [main, odbc-conformance]
+    paths:
+      - "tsql-parser/**"
+      - ".github/workflows/tsql-parser.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Format, lint, and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path tsql-parser/Cargo.toml --check
+      - name: Lint
+        run: >-
+          cargo clippy --manifest-path tsql-parser/Cargo.toml
+          --all-targets --all-features -- -D warnings
+      - name: Test
+        run: cargo test --manifest-path tsql-parser/Cargo.toml --all-targets
