@@ -31,3 +31,7 @@ jobs:
           --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --manifest-path tsql-parser/Cargo.toml --all-targets
+      - name: Verify reviewed conformance corpus
+        run: >-
+          cargo run --quiet --manifest-path tsql-parser/Cargo.toml
+          -p tsql-parser-cli -- verify tsql-parser/conformance/manifest.json
