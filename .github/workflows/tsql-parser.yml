@@ -35,3 +35,25 @@ jobs:
         run: >-
           cargo run --quiet --manifest-path tsql-parser/Cargo.toml
           -p tsql-parser-cli -- verify tsql-parser/conformance/manifest.json
+
+  coverage:
+    name: Coverage report
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Measure per-crate coverage
+        run: python3 tsql-parser/scripts/coverage.py
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tsql-parser-coverage
+          path: |
+            tsql-parser/target/coverage/llvm-cov.json
+            tsql-parser/target/coverage/coverage.lcov
+            tsql-parser/target/coverage/coverage-summary.md
+          if-no-files-found: error
